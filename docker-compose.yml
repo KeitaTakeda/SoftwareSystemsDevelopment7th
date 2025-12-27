@@ -6,17 +6,15 @@ services:
     image: traefik:v2.10
     command:
       - "--api.insecure=true"
-      - "--providers.docker=true"
-      - "--providers.docker.exposedbydefault=false"
+      # providers.docker を false にしてエラーを止めます
+      - "--providers.docker=false" 
       - "--providers.file.filename=/etc/traefik/dynamic.yml"
       - "--entrypoints.web.address=:80"
     ports:
-      - "80:80"
+      - "8888:80"
       - "8080:8080"
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./traefik-dynamic.yml:/etc/traefik/dynamic.yml:ro
-
   # Stable version (v1) - 90% of traffic
   app-stable:
     build:

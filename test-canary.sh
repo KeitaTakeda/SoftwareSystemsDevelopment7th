@@ -7,12 +7,12 @@ echo "================================"
 echo ""
 
 # First, check if the service is responding
-echo "Checking connection to http://localhost ..."
-RESPONSE=$(curl -s -w "\nHTTP_CODE:%{http_code}" http://localhost)
+echo "Checking connection to http://127.0.0.1:8888 ..."
+RESPONSE=$(curl -s -w "\nHTTP_CODE:%{http_code}" http://127.0.0.1:8888)
 HTTP_CODE=$(echo "$RESPONSE" | grep "HTTP_CODE:" | cut -d':' -f2)
 
 if [ "$HTTP_CODE" != "200" ]; then
-    echo "ERROR: Cannot connect to http://localhost"
+    echo "ERROR: Cannot connect to http://127.0.0.1:8888"
     echo "HTTP Code: $HTTP_CODE"
     echo ""
     echo "Please check:"
@@ -28,7 +28,7 @@ echo ""
 # Show a sample response for debugging
 echo "Sample response content:"
 echo "---"
-curl -s http://localhost | grep -E "(STABLE|CANARY|status)" | head -3
+curl -s http://127.0.0.1:8888 | grep -E "(STABLE|CANARY|status)" | head -3
 echo "---"
 echo ""
 
@@ -40,7 +40,7 @@ echo "Sending $TOTAL requests..."
 echo ""
 
 for i in $(seq 1 $TOTAL); do
-    RESPONSE=$(curl -s http://localhost)
+    RESPONSE=$(curl -s http://127.0.0.1:8888)
     
     if echo "$RESPONSE" | grep -q "STABLE"; then
         ((STABLE++))
@@ -66,7 +66,7 @@ echo ""
 if [ $STABLE -eq 0 ] && [ $CANARY -eq 0 ]; then
     echo "WARNING: No hits detected!"
     echo "The response may not contain 'STABLE' or 'CANARY' text."
-    echo "Run: curl -s http://localhost"
+    echo "Run: curl -s http://127.0.0.1:8888"
     echo "to inspect the actual response."
 elif [ $CANARY -ge 5 ] && [ $CANARY -le 20 ]; then
     echo "Canary release is working correctly!"

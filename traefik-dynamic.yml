@@ -1,16 +1,24 @@
 http:
   routers:
-    app:
+    app-router:
       rule: "PathPrefix(`/`)"
-      entryPoints:
-        - web
-      service: app-weighted
+      service: app-service@file
 
   services:
-    app-weighted:
+    app-service:
       weighted:
         services:
-          - name: app-stable@docker
-            weight: 50
-          - name: app-canary@docker
-            weight: 50
+          - name: app-stable-service@file
+            weight: 90
+          - name: app-canary-service@file
+            weight: 10
+
+    # Dockerからの自動取得を使わず、ここで直接アプリの場所を定義します
+    app-stable-service:
+      loadBalancer:
+        servers:
+          - url: "http://app-stable:8080"
+    app-canary-service:
+      loadBalancer:
+        servers:
+          - url: "http://app-canary:8080"
